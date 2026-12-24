@@ -333,6 +333,7 @@ input[type="date"].input { min-height: 48px; }
 .sum-actions { display: grid; gap: 8px; margin-top: 12px; }
 .sum-actions .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .sum-actions .btn { min-height: 50px; font-size: 14.5px; padding: 0 12px; }
+.sms-hint { margin: -2px 2px 2px; font-size: 11.5px; line-height: 1.5; color: #93b4c8; text-align: center; word-break: keep-all; }
 .btn-mail { background: rgba(20, 184, 166, .10); color: #ccfbf1; border: 1.5px solid rgba(94, 234, 212, .48); box-shadow: none; }
 .btn-mail:hover { background: rgba(20, 184, 166, .2); border-color: rgba(94, 234, 212, .72); }
 .btn-mail:disabled { opacity: .65; cursor: progress; transform: none; }
@@ -846,7 +847,7 @@ input[type="date"].input { min-height: 48px; }
       <li><b>안마의자 전체 사진</b> — 앞면과 옆면이 함께 보이게</li>
       <li><b>현관문 · 복도 · 엘리베이터 사진</b> — 문틀과 통로 폭 확인용</li>
     </ol>
-    <p class="pg-note">‘문자로 견적 보내기’를 누르면 문자 앱에 견적 내용이 자동으로 채워집니다. <b>그 상태에서 위 사진들을 함께 첨부</b>해 보내 주시면 가장 정확한 확정 견적을 드립니다.</p>
+    <p class="pg-note">‘문자로 견적 보내기’를 누르면 문자 앱에 견적 내용이 자동으로 채워지고, 같은 내용이 메일로도 자동 저장됩니다. <b>그 상태에서 위 사진들을 함께 첨부</b>해 보내 주시면 가장 정확한 확정 견적을 드립니다.</p>
   </div>
 </form>
 
@@ -876,6 +877,7 @@ input[type="date"].input { min-height: 48px; }
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v16l3.6-3.2A2 2 0 0 1 7 16h13a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM6 7h12v2H6V7zm0 4h9v2H6v-2z"/></svg>
       문자로 견적 보내기
     </a>
+    <p class="sms-hint">누르시면 문자 앱이 열리고, 견적 내용이 메일로도 자동 저장됩니다.</p>
     <button class="btn btn-mail btn-block" type="button" id="mailBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.6 7 8.4 6 8.4-6"/></svg>
       메일로도 접수하기
@@ -1356,13 +1358,23 @@ const GOOGLE_FORM_FIELDS = {
     mailStatus.hidden = false;
   }
 
-  function buildMailPayload(s) {
-    var pageName = /quote\.html$/i.test(location.pathname) ? '견적폼 (quote.html)' : '홈페이지 (index.html)';
+  function pageNameFor(suffix) {
+    var isQuote = /quote\.html$/i.test(location.pathname);
+    var name = isQuote ? '견적폼' : '홈페이지';
+    var file = isQuote ? 'quote.html' : 'index.html';
+    return name + (suffix ? ' · ' + suffix : '') + ' (' + file + ')';
+  }
+
+  function buildMailPayload(s, opts) {
+    opts = opts || {};
+    var fromSms = !!opts.fromSmsButton;
+    var route = fromSms ? pageNameFor('문자+메일 동시') : pageNameFor('');
+    var contact = s.contact || (fromSms ? '(미입력 · 문자 버튼 클릭)' : '');
     return {
       _subject: MAIL_SUBJECT,
       _template: 'table',
       _captcha: 'false',
-      '접수 경로': pageName,
+      '접수 경로': route,
       '서비스': s.serviceName + (s.isRelocate ? ' · ' + s.distanceName : ''),
       '후기 할인': s.isRelocate ? '이전설치 미적용' : (s.reviewOn ? '적용 (-10,000원)' : '미적용'),
       '예상 금액': won(s.total) + '원' + (s.discount > 0 ? ' (정가 ' + won(s.base) + '원)' : ''),
@@ -1371,10 +1383,25 @@ const GOOGLE_FORM_FIELDS = {
       '층수 · 엘리베이터': s.floor + ' · 엘리베이터 ' + (s.elevator === '유' ? '있음' : s.elevator === '무' ? '없음' : '미확인'),
       '현장 특이사항': s.special,
       '희망 일정': (s.dateText ? s.dateText + ' ' : '') + (s.time || '일정 협의'),
-      '고객 연락처': s.contact,
+      '고객 연락처': contact,
       '추가 요청사항': s.memo || '없음',
       '견적 요약': lastText
     };
+  }
+
+  /* 문자로 견적 보내기 클릭 시: 문자 앱으로 전환되어도 요청이 취소되지 않도록
+     keepalive: true 로 FormSubmit 메일 백업을 동시에 발송한다. 실패는 조용히 무시. */
+  function sendMailBackupKeepalive() {
+    try {
+      render();
+      var payload = buildMailPayload(getState(), { fromSmsButton: true });
+      fetch(MAIL_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(function () {});
+    } catch (err) { /* 문자 앱 열기에 방해되지 않도록 조용히 무시 */ }
   }
 
   function fallbackCopy(text, done) {
@@ -1438,6 +1465,8 @@ const GOOGLE_FORM_FIELDS = {
 
   for (var k = 0; k < smsLinks.length; k++) {
     smsLinks[k].addEventListener('click', function () {
+      /* ① 메일 백업 발송을 먼저 시작(keepalive) → ② 앵커 기본 동작으로 문자 앱(sms:) 열기 */
+      sendMailBackupKeepalive();
       if (!isMobile()) {
         showToast('PC에서는 문자 앱이 열리지 않을 수 있어요. 복사하기를 이용해 주세요.');
       }
