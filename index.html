@@ -847,7 +847,7 @@ input[type="date"].input { min-height: 48px; }
       <li><b>안마의자 전체 사진</b> — 앞면과 옆면이 함께 보이게</li>
       <li><b>현관문 · 복도 · 엘리베이터 사진</b> — 문틀과 통로 폭 확인용</li>
     </ol>
-    <p class="pg-note">‘문자로 견적 보내기’를 누르면 문자 앱에 견적 내용이 자동으로 채워지고, 같은 내용이 메일로도 자동 저장됩니다. <b>그 상태에서 위 사진들을 함께 첨부</b>해 보내 주시면 가장 정확한 확정 견적을 드립니다.</p>
+    <p class="pg-note">‘견적 접수하기’를 누르면 문자 앱에 견적 내용이 자동으로 채워지고, 같은 내용이 메일로도 자동 접수됩니다. <b>그 상태에서 위 사진들을 함께 첨부</b>해 보내 주시면 가장 정확한 확정 견적을 드립니다.</p>
   </div>
 </form>
 
@@ -875,13 +875,9 @@ input[type="date"].input { min-height: 48px; }
   <div class="sum-actions">
     <a class="btn btn-emerald btn-block" id="smsBtn" data-sms-link href="sms:01068718200">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v16l3.6-3.2A2 2 0 0 1 7 16h13a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM6 7h12v2H6V7zm0 4h9v2H6v-2z"/></svg>
-      문자로 견적 보내기
+      견적 접수하기
     </a>
-    <p class="sms-hint">누르시면 문자 앱이 열리고, 견적 내용이 메일로도 자동 저장됩니다.</p>
-    <button class="btn btn-mail btn-block" type="button" id="mailBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.6 7 8.4 6 8.4-6"/></svg>
-      메일로도 접수하기
-    </button>
+    <p class="sms-hint">버튼을 누르면 견적 내용이 메일로 자동 접수되고 문자 앱이 함께 열립니다. 사진은 문자에 첨부해 주세요.</p>
     <p class="mail-status" id="mailStatus" role="status" aria-live="polite" hidden></p>
     <div class="row2">
       <button class="btn btn-ghost-light" type="button" id="copyBtn">
@@ -940,7 +936,7 @@ input[type="date"].input { min-height: 48px; }
       <details class="faq-item">
         <summary><span class="q">Q</span>예약은 어떻게 하나요?</summary>
         <div class="faq-ans">
-          <p>전화 <b>010-6871-8200</b>(24시간 상담) 또는 이 페이지의 <b>견적 신청 폼</b>을 이용해 주세요. 폼 작성 후 ‘문자로 견적 보내기’를 누르면 문자 앱에 내용이 채워지고, 사진을 첨부해 보내 주시면 확정 견적과 가능한 일정을 회신드립니다. 날짜·시간대를 확정하면 예약이 완료됩니다.</p>
+          <p>전화 <b>010-6871-8200</b>(24시간 상담) 또는 이 페이지의 <b>견적 신청 폼</b>을 이용해 주세요. 폼 작성 후 ‘견적 접수하기’를 누르면 견적 내용이 메일로도 자동 접수되고 문자 앱이 함께 열립니다. 열린 문자에 사진을 첨부해 보내 주시면 확정 견적과 가능한 일정을 회신드립니다. 날짜·시간대를 확정하면 예약이 완료됩니다.</p>
         </div>
       </details>
       <details class="faq-item">
@@ -1054,7 +1050,7 @@ input[type="date"].input { min-height: 48px; }
    FORMS_ENDPOINT — [선택] 온라인 접수 연동 주소 (기본값 "" = 미사용)
    ------------------------------------------------------------
    비워 두면(기본값) 아래 3개 버튼만으로 100% 작동합니다.
-     · 문자로 견적 보내기 → sms:01068718200?body=...  (iPhone은 &body= 자동 분기)
+     · 견적 접수하기 → FormSubmit 메일 자동 접수(keepalive) + sms:01068718200?body=... 동시 실행 (iPhone은 &body= 자동 분기)
      · 견적 내용 복사하기  → 카카오톡·당근마켓 채팅에 붙여넣기
      · 전화 바로 상담      → tel:01068718200
    나중에 온라인 접수(서버 저장)도 함께 받고 싶으면 이 값에 주소를 넣으세요.
@@ -1068,10 +1064,11 @@ input[type="date"].input { min-height: 48px; }
 const FORMS_ENDPOINT = "";
 
 /* ------------------------------------------------------------
-   FormSubmit 메일 백업 접수 (보조 버튼 '메일로도 접수하기')
+   FormSubmit 메일 자동 접수 (견적 접수하기 버튼 클릭 시 문자 앱과 동시 실행)
    ------------------------------------------------------------
-   · 문자로 견적 보내기(010-6871-8200)가 메인, 메일은 보조 접수 수단입니다.
-   · 전송: POST https://formsubmit.co/ajax/selfcctv@naver.com (JSON · 페이지 이탈 없음)
+   · ‘견적 접수하기’ 버튼 1번 클릭으로 문자 앱(010-6871-8200) 열기와
+     FormSubmit 메일 접수(selfcctv@naver.com)가 동시에 실행됩니다.
+   · 전송: POST https://formsubmit.co/ajax/selfcctv@naver.com (JSON · keepalive · 페이지 이탈 없음)
    · 최초 1회 selfcctv@naver.com 으로 온 Activation(활성화) 메일의
      'Activate FormSubmit' 버튼을 눌러야 이후 접수가 메일로 도착합니다.
    ------------------------------------------------------------ */
@@ -1139,7 +1136,6 @@ const GOOGLE_FORM_FIELDS = {
   var smsPreviewEl = document.getElementById('smsPreview');
   var copyBtn = document.getElementById('copyBtn');
   var onlineBtn = document.getElementById('onlineBtn');
-  var mailBtn = document.getElementById('mailBtn');
   var mailStatus = document.getElementById('mailStatus');
   var toastEl = document.getElementById('toast');
   var badgeEls = document.querySelectorAll('.js-badge');
@@ -1369,7 +1365,7 @@ const GOOGLE_FORM_FIELDS = {
     opts = opts || {};
     var fromSms = !!opts.fromSmsButton;
     var route = fromSms ? pageNameFor('문자+메일 동시') : pageNameFor('');
-    var contact = s.contact || (fromSms ? '(미입력 · 문자 버튼 클릭)' : '');
+    var contact = s.contact || (fromSms ? '(미입력)' : '');
     return {
       _subject: MAIL_SUBJECT,
       _template: 'table',
@@ -1389,17 +1385,27 @@ const GOOGLE_FORM_FIELDS = {
     };
   }
 
-  /* 문자로 견적 보내기 클릭 시: 문자 앱으로 전환되어도 요청이 취소되지 않도록
-     keepalive: true 로 FormSubmit 메일 백업을 동시에 발송한다. 실패는 조용히 무시. */
+  /* 견적 접수하기 클릭 시: 문자 앱으로 전환되어도 요청이 취소되지 않도록
+     keepalive: true 로 FormSubmit 메일 접수를 동시에 발송한다. 실패는 조용히 무시. */
   function sendMailBackupKeepalive() {
     try {
       render();
       var payload = buildMailPayload(getState(), { fromSmsButton: true });
+      setMailStatus('', '');
       fetch(MAIL_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload),
         keepalive: true
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          var okFlag = data && data.success !== undefined
+            ? (data.success === true || data.success === 'true')
+            : res.ok;
+          if (res.ok && okFlag) {
+            setMailStatus('ok', '견적서가 메일로 접수되었습니다. 열린 문자 앱에서 전송을 눌러 주세요.');
+          }
+        });
       }).catch(function () {});
     } catch (err) { /* 문자 앱 열기에 방해되지 않도록 조용히 무시 */ }
   }
@@ -1470,55 +1476,6 @@ const GOOGLE_FORM_FIELDS = {
       if (!isMobile()) {
         showToast('PC에서는 문자 앱이 열리지 않을 수 있어요. 복사하기를 이용해 주세요.');
       }
-    });
-  }
-
-  /* ---- 보조: 메일로도 접수하기 (FormSubmit AJAX → 실패 시 안내) ---- */
-  if (mailBtn) {
-    mailBtn.addEventListener('click', function () {
-      if (mailBtn.disabled) return;
-      render();
-      var s = getState();
-      if (!s.contact) {
-        showToast('회신받으실 연락처를 입력해 주세요.');
-        if (contactEl) {
-          contactEl.classList.add('is-invalid');
-          contactEl.setAttribute('aria-invalid', 'true');
-          contactEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          try { contactEl.focus({ preventScroll: true }); } catch (err) { contactEl.focus(); }
-        }
-        return;
-      }
-      var payload = buildMailPayload(s);
-      var originalHtml = mailBtn.innerHTML;
-      mailBtn.disabled = true;
-      mailBtn.textContent = '접수 중...';
-      setMailStatus('', '');
-      var finish = function (ok) {
-        mailBtn.disabled = false;
-        mailBtn.innerHTML = originalHtml;
-        if (ok) {
-          setMailStatus('ok', '메일로 접수되었습니다. 확인 후 빠르게 연락드리겠습니다. 사진은 문자(010-6871-8200)로 보내 주시면 더 정확합니다.');
-          showToast('메일로 접수되었습니다. 확인 후 연락드리겠습니다.');
-        } else {
-          setMailStatus('err', '메일 접수에 실패했습니다. 잠시 후 다시 시도하시거나 문자로 견적 보내기 · 전화 상담을 이용해 주세요.');
-          showToast('메일 접수에 실패했습니다. 문자 보내기 또는 전화 상담을 이용해 주세요.');
-        }
-      };
-      fetch(MAIL_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payload)
-      }).then(function (res) {
-        return res.json().catch(function () { return {}; }).then(function (data) {
-          var okFlag = data && data.success !== undefined
-            ? (data.success === true || data.success === 'true')
-            : res.ok;
-          finish(res.ok && okFlag);
-        });
-      }).catch(function () {
-        finish(false);
-      });
     });
   }
 
